@@ -1,42 +1,42 @@
 
 (async () => {
 
+    const fragmentCache = {};
+
     const loadJs = function (file) {
         return new Promise((resolve) => {
-            fetch(file)
-                .then(res => {
-                    if (res.status !== 200)
-                        throw new Error(`File [${file}] does not exists.`);
-                    return res.text();
-                }).then(js => {
-                    eval(js);
-                    resolve();
-                }).catch(ex => {
-                    console.log(`Error load js: ${file}`, ex);
-                    resolve();
-                });
+            const script = document.createElement('script');
+            script.src = file;
+            script.onload = () => resolve();
+            script.onerror = (ex) => {
+                console.log(`Error load js: ${file}`, ex);
+                resolve();
+            };
+            document.head.appendChild(script);
         });
     };
     
-    const LoadFile = function (file) {
-        return new Promise((resolve, reject) => {
-            $.ajax({
-                url: file.path, type: 'get',
-                contentType: 'text/plain',
-                error: function () {
-                    file.content = '';
-                    resolve(file);
-                },
-                success: function (res) {
-                    file.content = res;
-                    resolve(file);
-                }
-            })
-        });
+    const LoadFile = async function (file) {
+        if (fragmentCache[file.path]) {
+            file.content = fragmentCache[file.path];
+            return file;
+        }
+        try {
+            const response = await fetch(file.path);
+            if (!response.ok) throw new Error('Network response was not ok');
+            file.content = await response.text();
+            fragmentCache[file.path] = file.content;
+        } catch (error) {
+            console.error(`Error loading file: ${file.path}`, error);
+            file.content = '';
+        }
+        return file;
     };
 
     function InitOther() {
         ActiveMenu();
+
+        window.addEventListener('resize', ActiveMenu);
 
         Handlebars.registerHelper('formatTime', function (date, format) {
             var mmnt = moment(parseFloat(date));
@@ -136,6 +136,7 @@
     ];
     await loadJs(`https://cdn.jsdelivr.net/combine/${libs.join(',')}`);
     await loadJs('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js');
+    await loadJs('/assets/js/config.js');
     await loadJs('/assets/js/helper.js');
 
     // Style Switcher
