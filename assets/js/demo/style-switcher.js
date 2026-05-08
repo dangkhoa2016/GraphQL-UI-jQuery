@@ -1,16 +1,14 @@
+import { GetCookie, SetCookie } from '../helper.js';
+
 $(document).ready(function () {
 
     function LoadTheme() {
         var theme = '/assets/css/theme-1.css';
 
-        if (typeof window.App.GetCookie === 'function') {
-            theme = window.App.GetCookie('theme_demo');
-        }
+        theme = GetCookie('theme_demo');
         if (!theme) {
             theme = '/assets/css/theme-1.css';
-            if (typeof window.App.SetCookie === 'function') {
-                window.App.SetCookie('theme_demo', theme, 1);
-            }
+            SetCookie('theme_demo', theme, 1);
         }
 
         $('#theme-style').attr('href', theme);
@@ -24,10 +22,7 @@ $(document).ready(function () {
 
     /* ======= DEMO THEME CONFIG ====== */
     $(document).on('click', '#config-trigger', function (e) {
-
         e.preventDefault();
-
-        //$('#config-panel').toggleClass('config-panel-open');
 
         if ($(this).hasClass('config-panel-open')) {
             $('#config-panel').animate({
@@ -57,9 +52,7 @@ $(document).ready(function () {
         var $listItem = $(this).closest('li');
         $listItem.addClass('active');
         $listItem.siblings().removeClass('active');
-        if (typeof window.App.SetCookie === 'function') {
-            window.App.SetCookie('theme_demo', $styleSheet, 1);
-        }
+        SetCookie('theme_demo', $styleSheet, 1);
     });
 
 });

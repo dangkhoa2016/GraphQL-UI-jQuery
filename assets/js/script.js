@@ -1,20 +1,6 @@
 ((App) => {
   const fragmentCache = {};
 
-  const loadJs = function (file) {
-    return new Promise((resolve) => {
-      const script = document.createElement('script');
-      script.src = file;
-      script.async = false;
-      script.onload = () => resolve();
-      script.onerror = (err) => {
-        console.error(`Error loading js: ${file}`, err);
-        resolve();
-      };
-      document.head.appendChild(script);
-    });
-  };
-
   const LoadFile = async function (file) {
     if (fragmentCache[file.path]) {
       file.content = fragmentCache[file.path];
@@ -51,7 +37,7 @@
     }
   };
 
-  function ProcessLayout(arr) {
+  async function ProcessLayout(arr, pageModule, coreModule) {
     const indxLayout = arr.findIndex((elem) => { return elem.name.toLowerCase() === 'layout' });
     if (indxLayout === -1)
       return;
@@ -65,8 +51,13 @@
 
     InitOther();
 
-    if (typeof App.InitPage === 'function')
-      App.InitPage(arr);
+    if (coreModule && typeof coreModule.InitPage === 'function') {
+      // Export core functions to window.App for HTML template access
+      App.ShowPost = coreModule.ShowPost;
+      App.SetFooterCss = coreModule.SetFooterCss;
+      
+      coreModule.InitPage(arr, pageModule);
+    }
   };
 
   function ActiveMenu() {
@@ -76,12 +67,15 @@
     $('#navigation a[href="' + page + '"], #navigation a[href="' + page + '.html"]').addClass('active');
   };
 
-  window.addEventListener('resize', ActiveMenu);
+  window.addEventListener('resize', () => {
+    ActiveMenu();
+    if (App.SetFooterCss) App.SetFooterCss();
+  });
 
-  async function LoadContent(files) {
+  async function LoadContent(files, pageModule, coreModule) {
     try {
       const arr = await Promise.all(files.map(async file => await LoadFile(file)));
-      ProcessLayout(arr);
+      await ProcessLayout(arr, pageModule, coreModule);
     } catch (err) {
       console.error('Error load files', err);
       alert('Failed to load some page components. Please refresh.');
@@ -103,11 +97,19 @@
       content_to_load = content_to_load.toLowerCase().replace('.html', '');
     }
 
-    await loadJs(`/assets/js/${content_to_load}.js`);
+    // Dynamic ESM imports
+    let pageModule = null;
+    try {
+      pageModule = await import(`./${content_to_load}.js`);
+    } catch (e) {
+      console.warn(`No script module found for ${content_to_load}`);
+    }
 
+    let coreModule = null;
     const is_blog_page = content_to_load.toLowerCase().startsWith('blogs_');
-    if (is_blog_page)
-      await loadJs('/assets/js/blog_core.js');
+    if (is_blog_page) {
+      coreModule = await import('./blog_core.js');
+    }
 
     $(document).on('submit', 'form', function (e) {
       e.preventDefault();
@@ -117,38 +119,44 @@
     { path: '/parts/header.html', name: 'header' }, { path: '/parts/modals.html', name: 'modals' }];
     files.push({ path: `/content/${content_to_load}.html`, name: 'content' });
 
-    if (typeof App.addition_file !== 'undefined') {
-      if (Array.isArray(App.addition_file))
-        files = files.concat(App.addition_file);
-      else
-        files.push(App.addition_file);
-
-      delete App.addition_file;
+    if (coreModule && coreModule.addition_file) {
+      files = files.concat(coreModule.addition_file);
     }
 
-    await LoadContent(files);
+    await LoadContent(files, pageModule, coreModule);
+  };
+
+  // Helper to load non-ESM scripts if needed
+  const loadJs = function (file) {
+    return new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = file;
+      script.async = false;
+      script.onload = () => resolve();
+      script.onerror = (err) => {
+        console.error(`Error loading js: ${file}`, err);
+        resolve();
+      };
+      document.head.appendChild(script);
+    });
   };
 
   // Entry point
   (async () => {
-    // Load Config first
-    await loadJs('/assets/js/config.js');
-
-    // libs
+    // We still load libs via standard script injection for now 
+    // until we add a bundler or find full ESM versions for all.
     const libs = [
       'npm/jquery@3.6.3',
       'npm/moment@2.29.4',
-      'npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js',
+      'npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js',
       'npm/handlebars@4.7.7/dist/handlebars.min.js',
       'npm/@fortawesome/fontawesome-free@5.15.4/js/all.min.js'
     ];
     await loadJs(`https://cdn.jsdelivr.net/combine/${libs.join(',')}`);
     await loadJs('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js');
-    await loadJs('/assets/js/api.js');
-    await loadJs('/assets/js/helper.js');
 
-    // Style Switcher
-    await loadJs('/assets/js/demo/style-switcher.js');
+    // Load theme switcher (it's an ESM now)
+    import('./demo/style-switcher.js');
 
     await Main();
   })();

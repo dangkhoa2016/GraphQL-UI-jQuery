@@ -74,7 +74,7 @@ This report consolidates work from the following branches:
 | Done | Reduce global namespace pollution — wrap in `App.*` object | All functions and config wrapped in `window.App` |
 | Done | Standardize GraphQL queries into a single module | Queries and fetch logic moved to `assets/js/api.js` |
 | Low | Upgrade Bootstrap 4 → 5 to drop jQuery dependency | Requires significant template rework |
-| Low | Migrate to ES modules (`<script type="module">`) | Eliminates need for custom `loadJs` |
+| Done | Migrate to ES modules (`<script type="module">`) | Refactored all JS files to use export/import |
 | Low | Add bundler (Vite/Webpack) for asset optimization | CSS/JS minification + tree-shaking |
 | Low | Image optimization — WebP format + compression | Static assets in `assets/images/` |
 
