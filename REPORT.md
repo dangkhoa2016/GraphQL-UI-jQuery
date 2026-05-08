@@ -39,7 +39,7 @@ This report consolidates work from the following branches:
 ### Security & Code Quality
 - [x] **Replace `eval()` with `<script>` tag injection** — `assets/js/script.js`
 - [x] **Replace `$.ajax` with native `fetch()`** — all data-fetching modules
-- [x] **Centralized `config.js`** with endpoints (graphcms, repl) and settings (pageSize, defaultTheme)
+- [x] **Centralized `App.Config`** (in `config.js`) with endpoints (graphcms, repl) and settings (pageSize, defaultTheme)
 - [x] **Guard Handlebars/moment helpers** with `typeof` checks to prevent undefined errors
 - [x] **Replace `var` with `const`/`let`** where applicable
 
@@ -47,7 +47,7 @@ This report consolidates work from the following branches:
 - [x] **Fragment caching** — in-memory cache for HTML parts in `script.js`
 - [x] **Parallel skeleton + data fetch** — loader shown concurrently with API call
 - [x] **`script.async = false`** — preserves load order of injected scripts
-- [x] **Config loaded first** — before any libraries, so downstream modules can use `AppConfig`
+- [x] **`App.Config` loaded first** — before any libraries, so downstream modules can use settings
 
 ### Layout & CSS
 - [x] **Flexbox sticky footer** — `main-wrapper` flex layout replaces `SetFooterCss` JS logic
@@ -71,7 +71,7 @@ This report consolidates work from the following branches:
 
 | Priority | Task | Notes |
 |---|---|---|
-| Medium | Reduce global namespace pollution — wrap in `App.*` object | Currently many `window.*` exports |
+| Done | Reduce global namespace pollution — wrap in `App.*` object | All functions and config wrapped in `window.App` |
 | Medium | Standardize GraphQL queries into a single module | Queries duplicated in `blogs_graphcms.js` and `blogs_repl.js` |
 | Low | Upgrade Bootstrap 4 → 5 to drop jQuery dependency | Requires significant template rework |
 | Low | Migrate to ES modules (`<script type="module">`) | Eliminates need for custom `loadJs` |
@@ -87,8 +87,8 @@ assets/css/styles.css        — Layout + skeleton CSS
 assets/js/config.js           — New: centralized config
 assets/js/script.js           — Core orchestrator refactor
 assets/js/blog_core.js        — Blog UI logic + modal skeleton
-assets/js/blogs_graphcms.js   — GraphCMS data layer (fetch + AppConfig)
-assets/js/blogs_repl.js       — Repl data layer (fetch + AppConfig)
+assets/js/blogs_graphcms.js   — GraphCMS data layer (fetch + App.Config)
+assets/js/blogs_repl.js       — Repl data layer (fetch + App.Config)
 pages/about.html              — CSS link fix
 pages/blogs_graphcms.html     — CSS link fix
 pages/blogs_repl.html         — CSS link fix

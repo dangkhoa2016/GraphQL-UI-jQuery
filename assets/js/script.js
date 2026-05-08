@@ -1,5 +1,4 @@
-
-(async () => {
+((App) => {
   const fragmentCache = {};
 
   const loadJs = function (file) {
@@ -66,8 +65,8 @@
 
     InitOther();
 
-    if (typeof window.InitPage === 'function')
-      window.InitPage(arr);
+    if (typeof App.InitPage === 'function')
+      App.InitPage(arr);
   };
 
   function ActiveMenu() {
@@ -118,36 +117,39 @@
     { path: '/parts/header.html', name: 'header' }, { path: '/parts/modals.html', name: 'modals' }];
     files.push({ path: `/content/${content_to_load}.html`, name: 'content' });
 
-    if (typeof window.addition_file !== 'undefined') {
-      if (Array.isArray(window.addition_file))
-        files = files.concat(window.addition_file);
+    if (typeof App.addition_file !== 'undefined') {
+      if (Array.isArray(App.addition_file))
+        files = files.concat(App.addition_file);
       else
-        files.push(window.addition_file);
+        files.push(App.addition_file);
 
-      delete window.addition_file;
+      delete App.addition_file;
     }
 
     await LoadContent(files);
   };
 
-  // Load Config first
-  await loadJs('/assets/js/config.js');
+  // Entry point
+  (async () => {
+    // Load Config first
+    await loadJs('/assets/js/config.js');
 
-  // libs
-  const libs = [
-    'npm/jquery@3.6.3',
-    'npm/moment@2.29.4',
-    'npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js',
-    'npm/handlebars@4.7.7/dist/handlebars.min.js',
-    'npm/@fortawesome/fontawesome-free@5.15.4/js/all.min.js'
-  ];
-  await loadJs(`https://cdn.jsdelivr.net/combine/${libs.join(',')}`);
-  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js');
-  await loadJs('/assets/js/helper.js');
+    // libs
+    const libs = [
+      'npm/jquery@3.6.3',
+      'npm/moment@2.29.4',
+      'npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js',
+      'npm/handlebars@4.7.7/dist/handlebars.min.js',
+      'npm/@fortawesome/fontawesome-free@5.15.4/js/all.min.js'
+    ];
+    await loadJs(`https://cdn.jsdelivr.net/combine/${libs.join(',')}`);
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js');
+    await loadJs('/assets/js/helper.js');
 
-  // Style Switcher
-  await loadJs('/assets/js/demo/style-switcher.js');
+    // Style Switcher
+    await loadJs('/assets/js/demo/style-switcher.js');
 
-  await Main();
+    await Main();
+  })();
 
-})();
+})(window.App = window.App || {});

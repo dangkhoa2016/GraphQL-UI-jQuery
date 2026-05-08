@@ -3,13 +3,13 @@ $(document).ready(function () {
     function LoadTheme() {
         var theme = '/assets/css/theme-1.css';
 
-        if (typeof GetCookie === 'function') {
-            theme = GetCookie('theme_demo');
+        if (typeof window.App.GetCookie === 'function') {
+            theme = window.App.GetCookie('theme_demo');
         }
         if (!theme) {
             theme = '/assets/css/theme-1.css';
-            if (typeof SetCookie === 'function') {
-                SetCookie('theme_demo', theme, 1);
+            if (typeof window.App.SetCookie === 'function') {
+                window.App.SetCookie('theme_demo', theme, 1);
             }
         }
 
@@ -57,8 +57,8 @@ $(document).ready(function () {
         var $listItem = $(this).closest('li');
         $listItem.addClass('active');
         $listItem.siblings().removeClass('active');
-        if (typeof SetCookie === 'function') {
-            SetCookie('theme_demo', $styleSheet, 1);
+        if (typeof window.App.SetCookie === 'function') {
+            window.App.SetCookie('theme_demo', $styleSheet, 1);
         }
     });
 
