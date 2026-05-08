@@ -1,54 +1,55 @@
 
 (async () => {
+    const fragmentCache = {};
 
     const loadJs = function (file) {
         return new Promise((resolve) => {
-            fetch(file)
-                .then(res => {
-                    if (res.status !== 200)
-                        throw new Error(`File [${file}] does not exists.`);
-                    return res.text();
-                }).then(js => {
-                    eval(js);
-                    resolve();
-                }).catch(ex => {
-                    console.log(`Error load js: ${file}`, ex);
-                    resolve();
-                });
+            const script = document.createElement('script');
+            script.src = file;
+            script.async = false;
+            script.onload = () => resolve();
+            script.onerror = (err) => {
+                console.error(`Error loading js: ${file}`, err);
+                resolve();
+            };
+            document.head.appendChild(script);
         });
     };
     
-    const LoadFile = function (file) {
-        return new Promise((resolve, reject) => {
-            $.ajax({
-                url: file.path, type: 'get',
-                contentType: 'text/plain',
-                error: function () {
-                    file.content = '';
-                    resolve(file);
-                },
-                success: function (res) {
-                    file.content = res;
-                    resolve(file);
-                }
-            })
-        });
+    const LoadFile = async function (file) {
+        if (fragmentCache[file.path]) {
+            file.content = fragmentCache[file.path];
+            return file;
+        }
+        try {
+            const response = await fetch(file.path);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const text = await response.text();
+            fragmentCache[file.path] = text;
+            file.content = text;
+        } catch (error) {
+            console.error(`Error loading file: ${file.path}`, error);
+            file.content = '';
+        }
+        return file;
     };
 
     function InitOther() {
         ActiveMenu();
 
-        Handlebars.registerHelper('formatTime', function (date, format) {
-            var mmnt = moment(parseFloat(date));
-            return mmnt.format(format);
-        });
+        if (typeof Handlebars !== 'undefined' && typeof moment !== 'undefined') {
+            Handlebars.registerHelper('formatTime', function (date, format) {
+                var mmnt = moment(parseFloat(date));
+                return mmnt.format(format);
+            });
 
-        Handlebars.registerHelper('ifCond', function (v1, v2, options) {
-            if (v1 === v2) {
-                return options.fn(this);
-            }
-            return options.inverse(this);
-        });
+            Handlebars.registerHelper('ifCond', function (v1, v2, options) {
+                if (v1 === v2) {
+                    return options.fn(this);
+                }
+                return options.inverse(this);
+            });
+        }
     };
 
     function ProcessLayout(arr) {
@@ -81,7 +82,8 @@
             const arr = await Promise.all(files.map(async file => await LoadFile(file)));
             ProcessLayout(arr);
         } catch(err) {
-            console.log('Error load files', err);
+            console.error('Error load files', err);
+            alert('Failed to load some page components. Please refresh.');
         };
     };
 
@@ -125,6 +127,9 @@
 
         await LoadContent(files);
     };
+
+    // Load Config first
+    await loadJs('/assets/js/config.js');
 
     // libs
     const libs = [

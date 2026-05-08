@@ -94,8 +94,10 @@ function ModalShow() {
     modal.find('.modal-body').html('Loading post: ' + post_id);
 
     LoadPost(post_id, function (data) {
-        if (typeof data !== 'object')
+        if (typeof data !== 'object' || !data) {
+            modal.find('.modal-body').html('Error loading post.');
             return;
+        }
 
         var html = template_detail(data);
         cache_posts.push(data);
@@ -121,23 +123,6 @@ window.ShowPost = function(id, noNeedToShow) {
     modal.modal('show');
 };
 
-window.SetFooterCss = function() {
-    const footer = document.querySelector('footer');
-    const show_header_sidebar = window.innerWidth > 992;
-    const header_height = show_header_sidebar ? 0 : document.querySelector('header').clientHeight;
-    const section_height = document.querySelector('section').clientHeight;
-    if (window.innerHeight > header_height + section_height) {
-        footer.classList.add('fixed-bottom');
-        if (show_header_sidebar)
-            footer.classList.add('offset-header');
-        else
-            footer.classList.remove('offset-header');
-    }
-    else {
-        footer.classList.remove('fixed-bottom');
-    }
-};
-
 function RenderList(arr) {
     const root = $('#blogs-list').empty();
     if (arr && arr.length > 0) {
@@ -147,13 +132,11 @@ function RenderList(arr) {
             const html = template_item(blog);
             root.append(html);
         });
-        SetFooterCss();
         return;
     }
     
     root.append('<b>No posts found!</b>');
     $('#lnk-next').addClass('d-none');
-    SetFooterCss();
 };
 
 function CodeColor() {
