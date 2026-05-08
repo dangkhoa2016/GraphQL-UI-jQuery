@@ -1,24 +1,4 @@
 ((App) => {
-  const mainHost = App.Config?.endpoints?.repl || '';
-
-  const queryList = `
-query {
-  posts {
-    id,photo,title,summary,updatedAt,createdAt
-  }
-}
-`;
-
-  const queryDetail = `
-query Get_Post($id: ID!) {
-  getPost(id: $id) {
-    id,photo,title,summary,content,updatedAt,createdAt
-  }
-}
-`;
-
-  let cur_page = 1;
-
   async function ShowLoader() {
     try {
       const response = await fetch('/parts/skeleton_loader.html');
@@ -37,13 +17,8 @@ query Get_Post($id: ID!) {
     try {
       await loaderPromise;
 
-      const response = await fetch(mainHost, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: queryList })
-      });
-      if (!response.ok) throw new Error('Network response was not ok');
-      const res = await response.json();
+      const res = await App.Fetch('repl', 'list');
+
       if (typeof callback === 'function') {
         var arr = res && res.data && res.data.posts;
         callback(arr || []);
@@ -62,13 +37,7 @@ query Get_Post($id: ID!) {
 
   App.LoadPost = async function (id, callback) {
     try {
-      const response = await fetch(mainHost, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: queryDetail, variables: { id } })
-      });
-      if (!response.ok) throw new Error('Network response was not ok');
-      const res = await response.json();
+      const res = await App.Fetch('repl', 'detail', { id });
       if (typeof callback === 'function') {
         var post = res && res.data && res.data.getPost;
         callback(post);

@@ -72,7 +72,7 @@ This report consolidates work from the following branches:
 | Priority | Task | Notes |
 |---|---|---|
 | Done | Reduce global namespace pollution — wrap in `App.*` object | All functions and config wrapped in `window.App` |
-| Medium | Standardize GraphQL queries into a single module | Queries duplicated in `blogs_graphcms.js` and `blogs_repl.js` |
+| Done | Standardize GraphQL queries into a single module | Queries and fetch logic moved to `assets/js/api.js` |
 | Low | Upgrade Bootstrap 4 → 5 to drop jQuery dependency | Requires significant template rework |
 | Low | Migrate to ES modules (`<script type="module">`) | Eliminates need for custom `loadJs` |
 | Low | Add bundler (Vite/Webpack) for asset optimization | CSS/JS minification + tree-shaking |

@@ -144,6 +144,7 @@
     ];
     await loadJs(`https://cdn.jsdelivr.net/combine/${libs.join(',')}`);
     await loadJs('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js');
+    await loadJs('/assets/js/api.js');
     await loadJs('/assets/js/helper.js');
 
     // Style Switcher

@@ -1,26 +1,4 @@
 ((App) => {
-  const mainHost = App.Config?.endpoints?.graphcms || '';
-
-  const queryList = `
-query Get_Posts($first: Int, $skip: Int) {
-  posts(first: $first, skip: $skip, where: {state: "active"}) {
-    id,photo,title,summary,comments{id}
-    updatedAt,createdAt
-    author {id,name,email}
-  }
-}
-`;
-
-  const queryDetail = `
-query Get_Post($id: ID!) {
-  post(where: {id: $id}) {
-    id,photo,title,summary,content{text},comments{id}
-    updatedAt,createdAt
-    author {id,name,email}
-  }
-}
-`;
-
   let cur_page = 1;
   const page_size = App.Config?.settings?.pageSize || 5;
 
@@ -47,13 +25,8 @@ query Get_Post($id: ID!) {
     try {
       await loaderPromise;
 
-      const response = await fetch(mainHost, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: queryList, variables: { 'first': page_size, skip } })
-      });
-      if (!response.ok) throw new Error('Network response was not ok');
-      const res = await response.json();
+      const res = await App.Fetch('graphcms', 'list', { 'first': page_size, skip });
+
       if (typeof callback === 'function') {
         var arr = res && res.data && res.data.posts;
         if (arr && arr.length > 0)
@@ -84,13 +57,7 @@ query Get_Post($id: ID!) {
 
   App.LoadPost = async function (id, callback) {
     try {
-      const response = await fetch(mainHost, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: queryDetail, variables: { id } })
-      });
-      if (!response.ok) throw new Error('Network response was not ok');
-      const res = await response.json();
+      const res = await App.Fetch('graphcms', 'detail', { id });
       if (typeof callback === 'function') {
         var post = res && res.data && res.data.post;
         callback(post);
